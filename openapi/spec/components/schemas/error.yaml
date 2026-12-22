@@ -1,0 +1,34 @@
+ErrorCode:
+  description: |
+    Machine-readable error code:
+    - `UNKNOWN`: unexpected server error (400).
+    - `NOT_FOUND`: resource not found (404).
+    - `INVALID_BODY`: the body is not valid JSON for the endpoint.
+    - `INVALID_FIELD`: a field is missing, blank or malformed (400).
+    - `INVALID_CAPTCHA`: the captcha text does not match its token.
+  type: string
+  enum:
+    - UNKNOWN
+    - NOT_FOUND
+    - INVALID_BODY
+    - INVALID_FIELD
+    - INVALID_CAPTCHA
+  example: INVALID_FIELD
+ErrorMessage:
+  description: Error body of every 4XX and 5XX response.
+  type: object
+  properties:
+    code:
+      $ref: "#/ErrorCode"
+    message:
+      description: Human-readable detail, in English.
+      type: string
+      example: "'token' must not be blank"
+    timestamp:
+      type: string
+      format: date-time
+      example: "2026-11-29T10:15:30Z"
+  example:
+    code: INVALID_FIELD
+    message: "'token' must not be blank"
+    timestamp: "2026-11-29T10:15:30Z"

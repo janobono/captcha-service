@@ -29,6 +29,7 @@ go.work
 go.work.sum
 
 # env file
+.env
 .env.local
 
 # mac
@@ -38,4 +39,3 @@ go.work.sum
 
 # Generated sources
 /generated
-openapitools.json

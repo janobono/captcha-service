@@ -1,0 +1,30 @@
+openapi: 3.1.1
+info:
+  title: Captcha Service
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/captcha-service/api
+    description: Local stack through the proxy
+  - url: http://localhost:8080/api
+    description: Service port without the proxy
+security:
+  - bearerAuth: [ ]
+paths:
+  # captcha
+  /captcha/generate:
+    $ref: './paths/captcha@generate.yaml'
+  /captcha/validate:
+    $ref: './paths/captcha@validate.yaml'
+
+  #health
+  /livez:
+    $ref: "./paths/livez.yaml"
+  /readyz:
+    $ref: "./paths/readyz.yaml"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

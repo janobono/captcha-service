@@ -1,0 +1,20 @@
+post:
+  summary: "Check a captcha answer"
+  description: "Returns whether the text matches the token. Access: Public, no token needed."
+  security: []
+  operationId: validateCaptcha
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/captcha.yaml#/CaptchaValidate'
+    required: true
+  responses:
+    "200":
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - captcha

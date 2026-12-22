@@ -1,11 +1,11 @@
 /bin
 /generated
+/openapi/spec
 .git
+.env
 .env.local
 .gitignore
 build.sh
-docker-compose.yml
 Dockerfile
-infra.yaml
-openapitools.json
+Makefile
 README.md

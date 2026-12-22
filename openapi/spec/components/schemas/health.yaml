@@ -1,0 +1,7 @@
+HealthStatus:
+  description: Health probe result.
+  type: object
+  properties:
+    status:
+      type: string
+      example: UP

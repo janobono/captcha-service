@@ -1,0 +1,18 @@
+get:
+  summary: "Readiness probe"
+  description: "Returns `READY` when the service can serve requests. Access: Public, no token needed."
+  security: []
+  tags:
+    - health
+  operationId: readyz
+  responses:
+    "200":
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/health.yaml#/HealthStatus"
+    "4XX":
+      $ref: "../components/responses/client-error.yaml"
+    "5XX":
+      $ref: "../components/responses/server-error.yaml"

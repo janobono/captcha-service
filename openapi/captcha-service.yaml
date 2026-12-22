@@ -1,0 +1,183 @@
+openapi: 3.1.1
+info:
+  title: Captcha Service
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/captcha-service/api
+    description: Local stack through the proxy
+  - url: http://localhost:8080/api
+    description: Service port without the proxy
+security:
+  - bearerAuth: []
+paths:
+  /captcha/generate:
+    get:
+      summary: Generate a captcha
+      description: 'Access: Public, no token needed.'
+      security: []
+      operationId: generateCaptcha
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Captcha'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - captcha
+  /captcha/validate:
+    post:
+      summary: Check a captcha answer
+      description: 'Returns whether the text matches the token. Access: Public, no token needed.'
+      security: []
+      operationId: validateCaptcha
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptchaValidate'
+        required: true
+      responses:
+        '200':
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - captcha
+  /livez:
+    get:
+      summary: Liveness probe
+      description: 'Returns `UP` while the process runs. Access: Public, no token needed.'
+      security: []
+      tags:
+        - health
+      operationId: livez
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+  /readyz:
+    get:
+      summary: Readiness probe
+      description: 'Returns `READY` when the service can serve requests. Access: Public, no token needed.'
+      security: []
+      tags:
+        - health
+      operationId: readyz
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Captcha:
+      description: A captcha challenge. Show the image and send its text back with the token.
+      type: object
+      properties:
+        captchaToken:
+          description: Signed token identifying the challenge.
+          type: string
+          example: eyJhbGciOiJSUzI1NiJ9.eyJjYXB0Y2hhIjoiLi4uIn0.c2lnbmF0dXJl
+        captchaImage:
+          description: PNG image as a data URL (base64).
+          type: string
+          example: data:image/png;base64,iVBORw0KGgo...
+    ErrorCode:
+      description: |
+        Machine-readable error code:
+        - `UNKNOWN`: unexpected server error (400).
+        - `NOT_FOUND`: resource not found (404).
+        - `INVALID_BODY`: the body is not valid JSON for the endpoint.
+        - `INVALID_FIELD`: a field is missing, blank or malformed (400).
+        - `INVALID_CAPTCHA`: the captcha text does not match its token.
+      type: string
+      enum:
+        - UNKNOWN
+        - NOT_FOUND
+        - INVALID_BODY
+        - INVALID_FIELD
+        - INVALID_CAPTCHA
+      example: INVALID_FIELD
+    ErrorMessage:
+      description: Error body of every 4XX and 5XX response.
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          description: Human-readable detail, in English.
+          type: string
+          example: '''token'' must not be blank'
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-11-29T10:15:30Z'
+      example:
+        code: INVALID_FIELD
+        message: '''token'' must not be blank'
+        timestamp: '2026-11-29T10:15:30Z'
+    CaptchaValidate:
+      description: Captcha answer to check. Both fields must not be blank.
+      type: object
+      required:
+        - Text
+        - Token
+      properties:
+        Token:
+          description: Token from `GET /captcha/generate`.
+          type: string
+          minLength: 1
+          example: eyJhbGciOiJSUzI1NiJ9.eyJjYXB0Y2hhIjoiLi4uIn0.c2lnbmF0dXJl
+        Text:
+          description: Text read from the captcha image.
+          type: string
+          minLength: 1
+          example: x7k2p
+      example:
+        Token: eyJhbGciOiJSUzI1NiJ9.eyJjYXB0Y2hhIjoiLi4uIn0.c2lnbmF0dXJl
+        Text: x7k2p
+    HealthStatus:
+      description: Health probe result.
+      type: object
+      properties:
+        status:
+          type: string
+          example: UP
+  responses:
+    client-error:
+      description: Client error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+    server-error:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'

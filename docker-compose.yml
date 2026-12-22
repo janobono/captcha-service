@@ -1,8 +1,42 @@
+include:
+  - infra.yaml
 services:
   captcha-service:
     image: captcha-service:latest
-    ports:
-      - "50052:50052"
-      - "8080:8080"
     restart: unless-stopped
-    env_file: "captcha-service.env"
+    environment:
+      - TZ=Europe/Bratislava
+      - PROD=false
+      - GRPC_ADDRESS=:50052
+      - HTTP_ADDRESS=:8080
+      - CONTEXT_PATH=/api
+
+      - CAPTCHA_CHARACTERS=abcdefghijklmnopqrstuvwxyz0123456789
+      - CAPTCHA_TEXT_LENGTH=1
+      - CAPTCHA_IMAGE_WIDTH=200
+      - CAPTCHA_IMAGE_HEIGHT=70
+      - CAPTCHA_NOISE_LINES=0
+      - CAPTCHA_FONT=/app/font/RobotoMonoNerdFont-Regular.ttf
+      - CAPTCHA_FONT_SIZE=32
+      - CAPTCHA_TEST_CAPTCHA=1234abcd
+
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173
+      - CORS_ALLOWED_METHODS=GET,POST,PUT,PATCH,DELETE
+      - CORS_ALLOWED_HEADERS=Origin,Content-Type,Accept,Authorization
+      - CORS_EXPOSED_HEADERS=Content-length
+      - CORS_ALLOW_CREDENTIALS=true
+      - CORS_MAX_AGE=12
+
+      - DB_URL=pg:5432/app
+      - DB_USER=app
+      - DB_PASSWORD=app
+      - DB_MAX_CONNECTIONS=5
+      - DB_MIN_CONNECTIONS=2
+      - DB_MIGRATIONS_URL=file:///app/migrations
+
+      - SECURITY_TOKEN_ISSUER=captcha
+      - SECURITY_TOKEN_EXPIRES_IN=30
+      - SECURITY_TOKEN_JWK_EXPIRES_IN=720
+
+    depends_on:
+      - pg

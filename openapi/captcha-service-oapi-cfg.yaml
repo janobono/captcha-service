@@ -1,0 +1,5 @@
+package: openapi
+output: generated/openapi/api.gen.go
+generate:
+  models: true
+  gin-server: true

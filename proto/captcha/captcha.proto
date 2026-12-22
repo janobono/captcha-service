@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package captcha;
+
+service CaptchaService {
+  rpc Create(CreateRequest) returns (CreateResponse) {}
+  rpc Validate(ValidateRequest) returns (ValidateResponse) {}
+}
+
+message CreateRequest {}
+
+message CreateResponse {
+  string image = 1;
+  string token = 2;
+}
+
+message ValidateRequest {
+  string text = 1;
+  string token = 2;
+}
+
+message ValidateResponse {}

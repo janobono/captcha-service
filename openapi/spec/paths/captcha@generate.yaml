@@ -1,0 +1,18 @@
+get:
+  summary: "Generate a captcha"
+  description: "Access: Public, no token needed."
+  security: []
+  operationId: generateCaptcha
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/captcha.yaml#/Captcha'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - captcha

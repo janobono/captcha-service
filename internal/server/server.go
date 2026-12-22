@@ -2,31 +2,34 @@ package server
 
 import (
 	"context"
-	"github.com/janobono/captcha-service/internal/config"
-	"github.com/janobono/captcha-service/internal/service"
 	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	cfg "github.com/janobono/captcha-service/internal/config"
+	"github.com/janobono/captcha-service/internal/db"
 )
 
-type Server struct {
-	config *config.ServerConfig
-}
+func Run(config *cfg.ServerConfig, dependencies Dependencies) {
+	if config == nil {
+		config = cfg.InitConfig()
+	}
 
-func NewServer(config *config.ServerConfig) *Server {
 	initSlog(config)
-	return &Server{config: config}
-}
 
-func (s *Server) Start() {
+	if dependencies == nil {
+		dataSource := db.NewDataSource(config.DbConfig)
+		defer dataSource.Close()
+
+		dependencies = NewDependencies(config, dataSource)
+	}
+
 	slog.Info("Starting server...")
 
-	captchaService := service.NewCaptchaService(s.config.AppConfig)
-
-	grpcServer := NewGrpcServer(s.config, captchaService).Start()
-	httpServer := NewHttpServer(s.config, captchaService).Start()
+	grpcServer := NewGrpcServer(dependencies).Start()
+	httpServer := NewHttpServer(dependencies).Start()
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)

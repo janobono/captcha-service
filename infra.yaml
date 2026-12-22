@@ -1,0 +1,14 @@
+services:
+  pg:
+    image: public.ecr.aws/docker/library/postgres:alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=app
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=app
+    volumes:
+      - pg-data:/var/lib/postgresql
+
+volumes:
+  pg-data:

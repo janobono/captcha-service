@@ -1,0 +1,32 @@
+Captcha:
+  description: A captcha challenge. Show the image and send its text back with the token.
+  type: object
+  properties:
+    captchaToken:
+      description: Signed token identifying the challenge.
+      type: string
+      example: eyJhbGciOiJSUzI1NiJ9.eyJjYXB0Y2hhIjoiLi4uIn0.c2lnbmF0dXJl
+    captchaImage:
+      description: PNG image as a data URL (base64).
+      type: string
+      example: data:image/png;base64,iVBORw0KGgo...
+CaptchaValidate:
+  description: Captcha answer to check. Both fields must not be blank.
+  type: object
+  required:
+    - Text
+    - Token
+  properties:
+    Token:
+      description: Token from `GET /captcha/generate`.
+      type: string
+      minLength: 1
+      example: eyJhbGciOiJSUzI1NiJ9.eyJjYXB0Y2hhIjoiLi4uIn0.c2lnbmF0dXJl
+    Text:
+      description: Text read from the captcha image.
+      type: string
+      minLength: 1
+      example: x7k2p
+  example:
+    Token: eyJhbGciOiJSUzI1NiJ9.eyJjYXB0Y2hhIjoiLi4uIn0.c2lnbmF0dXJl
+    Text: x7k2p
